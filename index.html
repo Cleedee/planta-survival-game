@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Planta Viva - Sobrevivência Vegetal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 span {
+            color: #4ade80;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.8;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .canvas-container {
+            position: relative;
+            border: 3px solid #4ade80;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+        }
+
+        canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            width: 280px;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .panel h2 {
+            color: #4ade80;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 1px solid rgba(74, 222, 128, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .stat {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .stat-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            transition: width 0.3s, background 0.3s;
+            border-radius: 10px;
+        }
+
+        .water-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .energy-fill { background: linear-gradient(90deg, #eab308, #facc15); }
+        .health-fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .controls h3 {
+            color: #4ade80;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .control-key {
+            background: #4ade80;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .info-box {
+            background: rgba(74, 222, 128, 0.1);
+            border-left: 3px solid #4ade80;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 0.85em;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .day-counter {
+            text-align: center;
+            font-size: 1.5em;
+            color: #facc15;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid #4ade80;
+            font-size: 1.2em;
+            z-index: 100;
+            animation: fadeInOut 3s ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+
+        .instructions {
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+        }
+
+        .instructions h3 {
+            color: #4ade80;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .seed-select {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .seed-btn {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid #4ade80;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .seed-btn:hover {
+            background: #4ade80;
+            color: #000;
+        }
+
+        .seed-btn.selected {
+            background: #4ade80;
+            color: #000;
+        }
+
+        .defense-btn {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid #facc15;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85em;
+            text-align: left;
+        }
+
+        .defense-btn:hover:not(:disabled) {
+            background: rgba(250, 204, 21, 0.3);
+        }
+
+        .defense-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #666;
+        }
+
+        .defense-btn.purchased {
+            background: rgba(74, 222, 128, 0.3);
+            border-color: #4ade80;
+        }
+
+        .defense-btn small {
+            opacity: 0.7;
+            font-size: 0.85em;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            opacity: 0.6;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌱 <span>Planta Viva</span></h1>
+        <p class="subtitle">Descubra como as plantas sobrevivem sem se mover</p>
+    </header>
+
+    <div class="instructions">
+        <h3>🎮 Como Jogar</h3>
+        <p>
+            <strong>🌿 Sobreviva como uma planta!</strong><br>
+            Passe o mouse sobre o solo para sentir a água → clique perto para direcionar raízes! 💧<br>
+            Clique no céu para crescer galhos em direção ao sol → use <strong>Espaço</strong> para fotossíntese! ☀️<br>
+            Desbloqueie defesas para se proteger de pragas e plantas invasoras! 🛡️
+        </p>
+        <div class="seed-select">
+            <button class="seed-btn selected" data-plant="flower">🌸 Flor</button>
+            <button class="seed-btn" data-plant="tree">🌳 Árvore</button>
+            <button class="seed-btn" data-plant="cactus">🌵 Cacto</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="700" height="500"></canvas>
+        </div>
+
+        <div class="panel">
+            <div class="day-counter">☀️ Dia <span id="dayCount">1</span></div>
+            
+            <div class="stat">
+                <div class="stat-label">
+                    <span>💧 Água</span>
+                    <span id="waterValue">100%</span>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-fill water-fill" id="waterBar" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">
+                    <span>⚡ Energia</span>
+                    <span id="energyValue">100%</span>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-fill energy-fill" id="energyBar" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">
+                    <span>💚 Saúde</span>
+                    <span id="healthValue">100%</span>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-fill health-fill" id="healthBar" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <h3>🎮 Controles</h3>
+                <div class="control-item">
+                    <span class="control-key">Clique Solo</span>
+                    <span>Crescer raiz</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Clique Céu</span>
+                    <span>Crescer galho</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Espaço</span>
+                    <span>Fotossíntese</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Clique Invasora</span>
+                    <span>Eliminar planta</span>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-bottom: 10px;">
+                <strong>💧 Detecção de Água:</strong>
+                <br>Passe o mouse sobre o solo para sentir a água!
+                <br>Clique perto de água para direcionar raízes automaticamente.
+            </div>
+
+            <div class="info-box">
+                <strong>⚠️ Ameaças Vegetais:</strong>
+                <br>🌿 <strong>Ervas</strong> - Veneno, compete por nutrientes
+                <br>🌱 <strong>Trepadeiras</strong> - Sufoca galhos
+                <br>🪴 <strong>Parasitas</strong> - Drena recursos
+                <br>🌳 <strong>Árvores</strong> - Bloqueia luz solar
+            </div>
+
+            <div class="defenses" style="margin-top: 20px;">
+                <h3 style="color: #facc15; margin-bottom: 10px;">🛡️ Defesas Naturais</h3>
+                
+                <button class="defense-btn" id="btnThorns" onclick="upgradeDefense('thorns')">
+                    🌵 Espinhos - 25⚡
+                    <small>Dano a pragas e ervas</small>
+                </button>
+                
+                <button class="defense-btn" id="btnToxin" onclick="upgradeDefense('toxin')">
+                    ☠️ Toxinas - 30⚡
+                    <small>Afasta invasores</small>
+                </button>
+                
+                <button class="defense-btn" id="btnBark" onclick="upgradeDefense('thickBark')">
+                    🪵 Casca Grossa - 20⚡
+                    <small>Resiste a parasitas</small>
+                </button>
+                
+                <button class="defense-btn" id="btnDeepRoots" onclick="upgradeDefense('deepRoots')">
+                    🌊 Raízes Profundas - 25⚡
+                    <small>Mais água, resiste a seca</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        🌱 Planta Viva - Um jogo sobre a engenhosa sobrevivência vegetal
+    </footer>
+
+    <script src="game.js"></script>
+</body>
+</html>
